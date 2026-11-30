@@ -6,6 +6,14 @@ const RADAR_ARTICLES=[{"slug": "emitent-7-ukazatelu", "title": "Jak poznat kvali
 const CRM={origin:'https://clarix-crm.onrender.com',key:'iRfMdde9OFd0h0mc'};
 /* Měřicí kód CRM je analytická technologie – načte se až po souhlasu s analytickými cookies (viz blok COOKIES na konci). */
 function loadCrmTracking(){if(!CRM.key||document.getElementById('crm-t'))return;const t=document.createElement('script');t.id='crm-t';t.src=`${CRM.origin}/api/t.js?k=${encodeURIComponent(CRM.key)}`;t.defer=true;document.head.appendChild(t);}
+// Hláška po úspěšném odeslání formuláře (texty podle druhu žádosti)
+function thanksHTML(kind){
+ const k=String(kind||'');
+ const second=/emitent/i.test(k)?'Potvrzení o přijetí žádosti Vám zasíláme na email. Brzy se s Vámi spojíme a doručíme Vám požadovanou prověrku.'
+  :/emis|srovn|porovn/i.test(k)?'Potvrzení o přijetí žádosti Vám zasíláme na email. Brzy se s Vámi spojíme a doručíme Vám požadované srovnání.'
+  :'Brzy se s Vámi spojíme.';
+ return `<div class="form-status form-status--ok"><strong>Děkujeme za Váš zájem, vaše žádost byla řádně odeslána.</strong><br>${second}</div>`;
+}
 function sendToCrm(data){
   if(window.clarixTrack&&typeof window.clarixTrack.lead==='function')return window.clarixTrack.lead(data).then(r=>{if(r&&r.error)throw new Error(r.error);return r;});
   if(!CRM.key)return null;
@@ -128,7 +136,7 @@ function submitLead(form){
  if(!valid){form.elements.namedItem(form.dataset.firstError).focus();delete form.dataset.firstError;return;}
  const fd=new FormData(form);
  const crm=sendToCrm({name:fd.get('jmeno'),email:fd.get('email'),consent:true,formular:{request:'Prověření emitenta',compare:'Porovnání emisí',advertise:'Reklama',contact:'Kontakt'}[form.dataset.kind]||form.dataset.kind,message:[`Předmět: ${fd.get('predmet')||''}`,fd.get('zprava')||''].filter(Boolean).join('\n')});
- if(crm){formStatus.innerHTML='<div class="form-status">Odesílám…</div>';crm.then(()=>{formStatus.innerHTML='<div class="form-status"><strong>Děkujeme, poptávku jsme přijali.</strong><br>Ozveme se vám co nejdřív.</div>';form.reset();}).catch(e=>{formStatus.innerHTML=`<div class="form-status">Odeslání se nepodařilo: ${escapeHTML(e.message||'zkuste to prosím znovu')}</div>`;});return;}
+ if(crm){formStatus.innerHTML='<div class="form-status">Odesílám…</div>';crm.then(()=>{formStatus.innerHTML=thanksHTML({request:'Prověření emitenta',compare:'Porovnání emisí'}[form.dataset.kind]||form.dataset.kind);form.reset();}).catch(e=>{formStatus.innerHTML=`<div class="form-status">Odeslání se nepodařilo: ${escapeHTML(e.message||'zkuste to prosím znovu')}</div>`;});return;}
  downloadLead(form);
  formStatus.innerHTML='<div class="form-status"><strong>Soubor s poptávkou byl připraven ke stažení.</strong><br>Údaje se nikam neposlaly. Pro skutečné odesílání je potřeba doplnit backend.</div>';
 }
@@ -195,7 +203,7 @@ document.addEventListener('keydown',e=>{
   form.addEventListener('input',e=>{const el=e.target;if(el.getAttribute('aria-invalid')==='true'){el.removeAttribute('aria-invalid');const er=errFor(el);if(er)er.textContent='';}});
   form.addEventListener('change',e=>{
     const el=e.target;
-    if(el.type==='checkbox'){const g=el.closest('[data-required-group]');if(g&&g.querySelector('input:checked')){const er=groupErr(g);if(er)er.textContent='';}
+    if(el.type==='checkbox'||el.type==='radio'){const g=el.closest('[data-required-group]');if(g&&g.querySelector('input:checked')){const er=groupErr(g);if(er)er.textContent='';}
       if(el.required&&el.checked){const er=errFor(el);if(er)er.textContent='';}}
     if(el.type==='file')showFiles(el);
     markSteps();
@@ -232,7 +240,7 @@ document.addEventListener('keydown',e=>{
     form.querySelectorAll('input[type=url]').forEach(el=>{const v=el.value.trim();if(v)flag(el,/^https?:\/\/\S+\.\S+/.test(v)?'':'Zadejte celý odkaz začínající https://');});
     form.querySelectorAll('[data-required-group]').forEach(g=>{
       const ok=!!g.querySelector('input:checked'),er=groupErr(g);
-      if(er)er.textContent=ok?'':'Vyberte alespoň jednu možnost.';
+      if(er)er.textContent=ok?'':(g.querySelector('input[type=radio]')?'Vyberte jednu možnost.':'Vyberte alespoň jednu možnost.');
       if(!ok&&!first)first=g.querySelector('input');
     });
     form.querySelectorAll('[data-require-one]').forEach(box=>{
@@ -246,7 +254,10 @@ document.addEventListener('keydown',e=>{
     if(first){first.focus();first.scrollIntoView({block:'center'});status.innerHTML='';return;}
 
     const d=new FormData(form),lines=[];
-    form.querySelectorAll('select,input:not([type=checkbox]):not([type=file]),textarea').forEach(el=>{
+    // Do poznámky leadu jen parametry formuláře: bez jména, telefonu a e-mailu (ty jsou v kartě leadu),
+    // zaškrtávátka a přepínače jen vybrané (řeší blok .check-grid níže).
+    form.querySelectorAll('select,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea').forEach(el=>{
+      if(['jmeno','telefon','email'].includes(el.name))return;
       const label=form.querySelector(`label[for="${el.id}"]`);
       if(el.value.trim())lines.push(`${el.dataset.label?el.dataset.label:label?label.textContent.replace(/\s*\*|\(nepovinné\)/g,'').trim():el.name}: ${el.value.trim()}`);
     });
@@ -258,7 +269,7 @@ document.addEventListener('keydown',e=>{
     const btn=form.querySelector('[type=submit]');
     if(crm){
       btn.disabled=true;status.innerHTML='<div class="form-status">Odesílám…</div>';
-      crm.then(()=>{status.innerHTML='<div class="form-status"><strong>Děkujeme, žádost jsme přijali.</strong><br>Výsledek vám pošleme na e-mail.</div>';form.reset();markSteps();form.querySelectorAll('.file-list').forEach(l=>l.innerHTML='');})
+      crm.then(()=>{status.innerHTML=thanksHTML(form.dataset.kind);form.reset();markSteps();form.querySelectorAll('.file-list').forEach(l=>l.innerHTML='');})
          .catch(e=>{status.innerHTML=`<div class="form-status">Odeslání se nepodařilo: ${escapeHTML(e.message||'zkuste to prosím znovu')}</div>`;})
          .finally(()=>{btn.disabled=false;});
       return;
@@ -499,4 +510,16 @@ document.querySelectorAll('[data-max]').forEach(g=>{
   if(cache[file])return show(cache[file]);
   fetch(file).then(r=>r.text()).then(t=>{const art=new DOMParser().parseFromString(t,'text/html').querySelector('article.prose');cache[file]=art?art.innerHTML:'';show(cache[file]);}).catch(()=>{location.href=file;});
  });
+})();
+
+/* DATABÁZE EMITENTŮ A EMISÍ – dočasně uzamčené pevným oknem, které nejde zavřít.
+   Text okna se mění JEN TADY: */
+const DB_LOCK_TEXT='Tato sekce se připravuje. Data průběžně doplňujeme.';
+(()=>{
+ const main=document.querySelector('main');
+ if(!document.body.hasAttribute('data-db-lock')||!main)return;
+ main.classList.add('db-locked');main.setAttribute('inert','');
+ const o=document.createElement('div');o.className='db-lock';
+ o.innerHTML=`<div class="db-lock-card" role="status"><svg class="db-lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p>${DB_LOCK_TEXT}</p></div>`;
+ main.append(o);
 })();

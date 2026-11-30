@@ -1285,3 +1285,10 @@ html,body{overflow-x:clip}
  .ck-actions [hidden]{display:none}
  .ck-btn{width:auto;min-width:0;height:34px;padding:0 4px;font-size:12px}
 }
+/* DATABÁZE – dočasné uzamčení (okno nejde zavřít, pod ním je stránka vidět) */
+.db-locked{position:relative}
+.db-lock{position:absolute;inset:0;z-index:20;background:rgba(244,248,249,.55);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);cursor:not-allowed}
+.db-lock-card{position:sticky;top:calc(50vh - 70px);width:min(460px,calc(100% - 32px));margin:120px auto 0;padding:26px 28px;border-radius:16px;background:#fff;border:1px solid #d9e4ea;box-shadow:0 18px 48px rgba(3,26,48,.18);text-align:center;cursor:default}
+.db-lock-ico{width:34px;height:34px;fill:none;stroke:var(--emerald);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.db-lock-card p{margin:10px 0 0;font:600 18px/1.4 var(--sans);color:var(--navy)}
+.form-status--ok{text-align:center;padding:18px 20px;line-height:1.5}.form-status--ok strong{display:block;margin-bottom:4px}
