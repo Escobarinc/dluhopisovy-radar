@@ -26,9 +26,14 @@ function loadMetaPixel(){
 const newEventId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)}};
 // Lead do pixelu jen po úspěšném přijetí v CRM a jen se souhlasem; stejné eventID jde do CRM (pole meta_event_id) kvůli deduplikaci s Conversions API.
 function sendToCrm(data){
-  const eventId=newEventId();data={...data,meta_event_id:eventId};
+  // Pro Conversions API v CRM: stav marketingového souhlasu vždy; eventID, fbp a fbc JEN se souhlasem.
+  const mkt=!!(window.radarConsent&&window.radarConsent.marketingove);
+  const ck=n=>{const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};
+  const eventId=mkt?newEventId():'';
+  data={...data,souhlas_marketing:mkt};
+  if(mkt){data.meta_event_id=eventId;const fbp=ck('_fbp'),fbc=ck('_fbc');if(fbp)data.fbp=fbp;if(fbc)data.fbc=fbc;}
   const p=sendToCrmRaw(data);if(!p)return p;
-  return p.then(r=>{try{if(window.radarConsent&&window.radarConsent.marketingove&&typeof window.fbq==='function')window.fbq('track','Lead',{},{eventID:eventId});}catch(e){}return r;});
+  return p.then(r=>{try{if(mkt&&eventId&&typeof window.fbq==='function')window.fbq('track','Lead',{},{eventID:eventId});}catch(e){}return r;});
 }
 function sendToCrmRaw(data){
   if(window.clarixTrack&&typeof window.clarixTrack.lead==='function')return window.clarixTrack.lead(data).then(r=>{if(r&&r.error)throw new Error(r.error);return r;});
