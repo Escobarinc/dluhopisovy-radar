@@ -14,7 +14,23 @@ function thanksHTML(kind){
   :'Brzy se s Vámi spojíme.';
  return `<div class="form-status form-status--ok"><strong>Děkujeme za Váš zájem, vaše žádost byla řádně odeslána.</strong><br>${second}</div>`;
 }
+/* META PIXEL (datová sada ARKEMAX BROKERS) – načte se AŽ po souhlasu s marketingovými cookies (viz blok COOKIES).
+   Bez souhlasu se nenačte nic. Do pixelu neposíláme žádné osobní údaje. */
+const META_PIXEL_ID='1107138372379856';
+function loadMetaPixel(){
+  if(!META_PIXEL_ID||window.fbq)return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.id='meta-pixel';t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init',META_PIXEL_ID);
+  window.fbq('track','PageView');
+}
+const newEventId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)}};
+// Lead do pixelu jen po úspěšném přijetí v CRM a jen se souhlasem; stejné eventID jde do CRM (pole meta_event_id) kvůli deduplikaci s Conversions API.
 function sendToCrm(data){
+  const eventId=newEventId();data={...data,meta_event_id:eventId};
+  const p=sendToCrmRaw(data);if(!p)return p;
+  return p.then(r=>{try{if(window.radarConsent&&window.radarConsent.marketingove&&typeof window.fbq==='function')window.fbq('track','Lead',{},{eventID:eventId});}catch(e){}return r;});
+}
+function sendToCrmRaw(data){
   if(window.clarixTrack&&typeof window.clarixTrack.lead==='function')return window.clarixTrack.lead(data).then(r=>{if(r&&r.error)throw new Error(r.error);return r;});
   if(!CRM.key)return null;
   // Bez souhlasu s analytickými cookies se měření nenačte – poptávka se pak pošle přímo, bez měření.
@@ -405,7 +421,7 @@ const COVER=slug=>PHOTO_COVERS.includes(slug)?`assets/photos/${slug}.jpg?v=2`:`a
    Pravidla: nepovinné technologie až po souhlasu; analytické a marketingové zvlášť; záznam verze, kategorií a času;
    po odvolání smazat vlastní nepovinné identifikátory. Odmítnutí nijak neomezuje formuláře. */
 (()=>{
- const KEY='radar-cookies',VERZE='2026-11-24',PLATNOST=365*864e5;
+ const KEY='radar-cookies',VERZE='2026-12-08',PLATNOST=365*864e5;
  /* Inventář technologií – vyplňovat jen skutečně nasazené (název, poskytovatel, účel, doba platnosti). */
  const INVENTAR={
   nezbytne:[
@@ -416,8 +432,8 @@ const COVER=slug=>PHOTO_COVERS.includes(slug)?`assets/photos/${slug}.jpg?v=2`:`a
    ['_ga_*','Google Analytics','Uchování stavu návštěvy a relace uživatele.','2 roky']
   ],
   marketingove:[
-   ['_fbp','Meta','Identifikace prohlížeče pro reklamní měření a optimalizaci reklamy.','90 dní'],
-   ['_fbc','Meta','Přiřazení návštěvy nebo konverze ke kliknutí na reklamu.','90 dní']
+   ['_fbp','Meta Platforms Ireland Ltd. (Meta Pixel)','Měření účinnosti reklam: identifikace prohlížeče pro reklamní měření a optimalizaci reklamy.','90 dní'],
+   ['_fbc','Meta Platforms Ireland Ltd. (Meta Pixel)','Přiřazení návštěvy nebo konverze ke kliknutí na reklamu.','90 dní']
   ]
  };
  const read=()=>{try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(!c||c.verze!==VERZE||Date.now()-Date.parse(c.cas)>PLATNOST)return null;return c}catch(e){return null}};
@@ -428,6 +444,9 @@ const COVER=slug=>PHOTO_COVERS.includes(slug)?`assets/photos/${slug}.jpg?v=2`:`a
   if(typeof window.gtag==='function')window.gtag('consent','update',{analytics_storage:c&&c.analyticke?'granted':'denied',ad_storage:c&&c.marketingove?'granted':'denied',ad_user_data:c&&c.marketingove?'granted':'denied',ad_personalization:c&&c.marketingove?'granted':'denied'});
   if(prev&&((prev.analyticke&&!c.analyticke)||(prev.marketingove&&!c.marketingove)))wipe();
   if(c&&c.analyticke&&typeof loadCrmTracking==='function')loadCrmTracking();
+  if(c&&c.marketingove)loadMetaPixel();
+  // Odvolání marketingového souhlasu po načtení pixelu: smazat cookies a načíst stránku znovu bez pixelu.
+  if(prev&&prev.marketingove&&!(c&&c.marketingove)&&window.fbq){setTimeout(()=>location.reload(),300);}
   document.dispatchEvent(new CustomEvent('radar:consent',{detail:c}));
  };
  const save=(a,m)=>{const prev=window.radarConsent;const c={verze:VERZE,nezbytne:true,analyticke:!!a,marketingove:!!m,cas:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}apply(c,prev)};
