@@ -6,13 +6,9 @@ const RADAR_ARTICLES=[{"slug": "emitent-7-ukazatelu", "title": "Jak poznat kvali
 const CRM={origin:'https://clarix-crm.onrender.com',key:'iRfMdde9OFd0h0mc'};
 /* Měřicí kód CRM je analytická technologie – načte se až po souhlasu s analytickými cookies (viz blok COOKIES na konci). */
 function loadCrmTracking(){if(!CRM.key||document.getElementById('crm-t'))return;const t=document.createElement('script');t.id='crm-t';t.src=`${CRM.origin}/api/t.js?k=${encodeURIComponent(CRM.key)}`;t.defer=true;document.head.appendChild(t);}
-// Hláška po úspěšném odeslání formuláře (texty podle druhu žádosti)
+// Hláška po úspěšném odeslání formuláře (pravidlo: nikdy „ozveme se“ ani varianty)
 function thanksHTML(kind){
- const k=String(kind||'');
- const second=/emitent/i.test(k)?'Potvrzení o přijetí žádosti Vám zasíláme na email. Brzy se s Vámi spojíme a doručíme Vám požadovanou prověrku.'
-  :/emis|srovn|porovn/i.test(k)?'Potvrzení o přijetí žádosti Vám zasíláme na email. Brzy se s Vámi spojíme a doručíme Vám požadované srovnání.'
-  :'Brzy se s Vámi spojíme.';
- return `<div class="form-status form-status--ok"><strong>Děkujeme za Váš zájem, vaše žádost byla řádně odeslána.</strong><br>${second}</div>`;
+ return '<div class="form-status form-status--ok"><strong>Děkujeme, máme vaši žádost.</strong><br>Odeslání vás k ničemu nezavazuje.</div>';
 }
 /* META PIXEL (datová sada ARKEMAX BROKERS) – načte se AŽ po souhlasu s marketingovými cookies (viz blok COOKIES).
    Bez souhlasu se nenačte nic. Do pixelu neposíláme žádné osobní údaje. */
