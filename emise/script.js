@@ -543,3 +543,8 @@ const DB_LOCK_TEXT='Tato sekce se připravuje. Data průběžně doplňujeme.';
  o.innerHTML=`<div class="db-lock-card" role="status"><svg class="db-lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p>${DB_LOCK_TEXT}</p></div>`;
  main.append(o);
 })();
+// Boční reklama nesmí přesahovat do spodního banneru: výšku dopočítáme podle začátku #adbanner (mezera 24 px)
+(function(){const ad=document.getElementById('sidebar-ad'),bn=document.getElementById('adbanner');if(!ad||!bn)return;
+ const fit=()=>{ad.style.height='';if(getComputedStyle(ad).display==='none')return;const z=parseFloat(getComputedStyle(document.body).zoom||getComputedStyle(document.documentElement).zoom)||1;
+  const free=(bn.getBoundingClientRect().top-ad.getBoundingClientRect().top)/z-24;const h=ad.offsetHeight;if(free>0&&free<h)ad.style.height=Math.round(free)+'px';};
+ fit();addEventListener('load',fit);addEventListener('resize',fit);})();

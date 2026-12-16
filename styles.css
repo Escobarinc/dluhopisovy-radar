@@ -895,7 +895,7 @@ section#hero .container{width:100%}
 section#insights{height:auto}
 .article-card{height:auto}
 .article-image{height:auto;aspect-ratio:16/9}
-.sidebar-ad{height:766px}
+.sidebar-ad{height:744px}
 /* SCHÉMA ZDROJŮ – vlastní vzhled (radar uprostřed, rovné vedení, vodorovné karty) */
 .flow{background:#fff;border:var(--line);padding:38px 30px 40px}
 .flow-src{flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 14px 14px 12px;text-align:left;font:600 14px/1.25 var(--serif);border-radius:12px;border-top:3px solid var(--emerald);box-shadow:0 6px 18px rgba(3,26,48,.06)}
@@ -1292,3 +1292,19 @@ html,body{overflow-x:clip}
 .db-lock-ico{width:34px;height:34px;fill:none;stroke:var(--emerald);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .db-lock-card p{margin:10px 0 0;font:600 18px/1.4 var(--sans);color:var(--navy)}
 .form-status--ok{text-align:center;padding:18px 20px;line-height:1.5}.form-status--ok strong{display:block;margin-bottom:4px}
+/* REKLAMA V BOKU – ARKEMAX INVEST (tmavá varianta kvůli bílému logu) */
+.sidebar-ad--arkemax{background:#0c0a09;border-color:#1c1917}
+.sidebar-ad--arkemax .sa-link{color:#fff}
+.sidebar-ad--arkemax .ad-eyebrow{color:#a8a29e}
+.sidebar-ad--arkemax .sa-logo{width:132px;margin:0 auto 14px}
+.sidebar-ad--arkemax .sa-link .ad-eyebrow{margin-bottom:14px}
+.sidebar-ad--arkemax .sa-title{font-size:22px;margin-bottom:12px}
+.sidebar-ad--arkemax .sa-link .ad-line{margin-bottom:12px}
+.sidebar-ad--arkemax .sa-slides{height:52%}
+.sidebar-ad--arkemax .ad-line{background:#b38055}
+.sidebar-ad--arkemax .sa-facts{color:#d6d3d1}
+.sidebar-ad--arkemax .sa-facts b{color:#fff}
+.sidebar-ad--arkemax .sa-slides{background:#1c1917}
+.sidebar-ad--arkemax .sa-slides:before{background:linear-gradient(#0c0a09,rgba(12,10,9,0))}
+.sidebar-ad--arkemax .sa-cta{background:#b38055;color:#0c0a09}
+.sidebar-ad--arkemax .sa-link:hover .sa-cta{background:#c9966b}
