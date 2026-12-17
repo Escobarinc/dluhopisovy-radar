@@ -1308,3 +1308,6 @@ html,body{overflow-x:clip}
 .sidebar-ad--arkemax .sa-slides:before{background:linear-gradient(#0c0a09,rgba(12,10,9,0))}
 .sidebar-ad--arkemax .sa-cta{background:#b38055;color:#0c0a09}
 .sidebar-ad--arkemax .sa-link:hover .sa-cta{background:#c9966b}
+/* Patička: telefon vedle IČO */
+.ft2-tel{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ft2-tel:hover{color:#fff}

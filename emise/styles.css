@@ -1286,3 +1286,6 @@ html,body{overflow-x:clip}
  .ck-btn{width:auto;min-width:0;height:34px;padding:0 4px;font-size:12px}
 }
 .form-status--ok{text-align:center;padding:18px 20px;line-height:1.5}.form-status--ok strong{display:block;margin-bottom:4px}
+/* Patička: telefon vedle IČO */
+.ft2-tel{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ft2-tel:hover{color:#fff}
